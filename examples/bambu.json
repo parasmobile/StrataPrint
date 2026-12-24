@@ -1,0 +1,8 @@
+{
+  "printer": "X1 Carbon",
+  "material": "PLA",
+  "height": 0.2,
+  "walls": 3,
+  "infill": 20,
+  "supports": false
+}

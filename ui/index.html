@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StrataPrint · Local slicer</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/ui.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#ff8751" d="M1 10 18 1l17 9-17 9z"/><path fill="#ff632b" d="m1 14 17 9 17-9v6l-17 9-17-9z"/><path fill="#bc491b" d="m1 24 17 9 17-9v3l-17 9-17-9z"/></svg>StrataPrint</div>
+<nav><button id="prepare" class="chosen">Prepare</button><button id="preview" disabled>Preview</button></nav>
+<div class="actions"><button id="guide" aria-label="Help" title="Help">?</button><button id="import"><svg viewBox="0 0 24 24"><path d="M12 16V3m-6 6 6-6 6 6M3 15v5h18v-5"/></svg>Import model</button></div>
+<input type="file" id="file" hidden accept=".stl,.3mf">
+</header>
+<main>
+<section id="view" aria-label="Print bed">
+<canvas id="scene" aria-label="3D model. Drag to orbit and scroll to zoom."></canvas>
+<canvas id="paths" hidden aria-label="Layer extrusion paths"></canvas>
+<div id="meta"><div class="caption" id="plate">PLATE 01</div><strong id="name">Loading sample…</strong><span id="details"></span></div>
+<div id="camera"><button id="fit" title="Fit model" aria-label="Fit model"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button><button id="top">Top</button><button id="iso">3D</button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button></div>
+<div id="tools">
+<div class="group"><span>Rotate</span><button data-axis="0">X</button><button data-axis="1">Y</button><button data-axis="2">Z</button></div>
+<label class="group">Scale <input type="number" min="1" max="1000" value="100" id="scale" step="1">%</label>
+<button id="reset" title="Reset transformations">Reset</button>
+</div>
+<div id="hints"><span><b>Drag</b> to orbit &nbsp; · &nbsp; <b>Scroll</b> to zoom</span><span id="triangles"></span></div>
+<div id="legend" hidden><span>Outer wall</span><span>Inner wall</span><span>Fill</span><span>Support</span></div>
+<div id="scrub" hidden><div><label for="layer">Layer <b id="idx"></b></label><span id="z"></span></div><input type="range" id="layer" min="1" step="1"></div>
+<div id="overlay" hidden>Drop an STL or 3MF file</div>
+<div role="status" id="toast" hidden></div>
+</section>
+<aside>
+<div class="scroll">
+<div class="row"><h1>Print settings</h1><button id="defaults">Defaults</button></div>
+<fieldset id="settings">
+<label for="printer">Printer</label>
+<select id="printer">
+<option value="Klipper">Klipper · Native Rust</option>
+<optgroup label="Bambu Studio" id="bambu">
+<option value="X1 Carbon">Bambu Lab X1 Carbon</option><option value="P1S">Bambu Lab P1S</option><option value="P1P">Bambu Lab P1P</option><option value="A1">Bambu Lab A1</option><option value="A1 mini">Bambu Lab A1 mini</option>
+</optgroup></select>
+<div class="sub" id="volume"></div>
+<div class="split">
+<label>Material<select id="material"><option>PLA</option><option>PETG</option></select></label>
+<label>Cost / kg ($)<input type="number" min="0" max="10000" step="0.5" id="cost" value="20"></label>
+</div>
+<hr>
+<div class="row"><label for="height">Layer height</label><span class="sub">mm</span></div>
+<div class="switch" id="height" role="group" aria-label="Layer height in millimeters">
+<button data-height="0.12">0.12</button><button data-height="0.16">0.16</button><button data-height="0.2" class="active">0.20</button><button data-height="0.24">0.24</button><button data-height="0.28">0.28</button>
+</div>
+<div class="row line"><label for="walls">Wall loops</label><div class="step"><button id="less" aria-label="Fewer walls">−</button><output id="walls">2</output><button id="more" aria-label="More walls">+</button></div></div>
+<div class="row"><label for="infill">Infill density</label><output id="density">15%</output></div>
+<input id="infill" type="range" min="0" max="100" value="15">
+<div class="row line" id="supportRow"><label for="supports">Generate supports</label><input type="checkbox" id="supports"></div>
+</fieldset>
+<div class="sub" id="profile"></div>
+<div id="result" hidden>
+<div class="row"><h2>Slice summary</h2><span id="count"></span></div>
+<div class="metrics"><div><small id="timeLabel">Motion</small><b id="time"></b></div><div><small>Filament</small><b id="weight"></b></div><div><small>Cost</small><b id="price"></b></div></div>
+</div>
+</div>
+<footer>
+<div role="alert" id="error" hidden></div>
+<button id="slice" class="primary">Slice plate <span>→</span></button>
+<div class="row exports"><button id="export">Export STL</button><button id="project">Export 3MF</button></div>
+</footer>
+</aside>
+</main>
+<dialog id="help"><h2>Working with StrataPrint</h2>
+<p>Import a closed STL in millimeters or a single-file 3MF. Only geometry is imported. Use X, Y and Z to turn the model 90° at a time. The model is centered on the bed.</p>
+<p><b>Native Rust</b> is experimental. Use simple self-supporting solids with a flat base. It fills the first and last three layers. It has no automatic supports, bridges or local roof detection.</p>
+<p><b>Bambu profiles</b> require a separate local installation of Bambu Studio. Use a 0.4 mm nozzle and textured PEI plate. Exported 3MF files contain geometry only.</p>
+<p>Preview shows linear extrusion paths. Inspect the downloaded G-code independently. Nothing is sent to a printer.</p>
+<p id="version"></p>
+<div class="row"><button id="sample">Load sample</button><button id="close">Close</button></div>
+</dialog>
+<dialog id="confirm"><h2>Check before printing</h2><p id="warning"></p>
+<p>Experimental output. Verify machine settings, temperatures, clearance, supports and toolpaths in an independent viewer. No physical print has been validated.</p>
+<div class="row"><button id="cancel">Cancel</button><button id="download" class="primary">Save G-code</button></div></dialog>
+</body></html>

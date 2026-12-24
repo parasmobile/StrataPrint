@@ -1,0 +1,10 @@
+{
+  "printer": "Klipper",
+  "material": "PLA",
+  "height": 0.2,
+  "walls": 2,
+  "infill": 15,
+  "supports": false,
+  "turn": [0, 0, 0],
+  "scale": 100
+}
