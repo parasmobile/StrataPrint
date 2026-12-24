@@ -1,0 +1,46 @@
+name: Test and package
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: linux-x86_64
+          - os: windows-latest
+            target: windows-x86_64
+          - os: macos-latest
+            target: macos-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup update stable --no-self-update
+      - run: cargo +stable fmt --check
+      - run: cargo +stable test --locked
+      - run: cargo +stable build --locked --release
+      - name: Package executable, examples and licenses
+        shell: bash
+        run: |
+          mkdir dist
+          cp LICENSE THIRD_PARTY_NOTICES.txt README.md dist/
+          cp -r examples docs dist/
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            cp target/release/strataprint.exe dist/
+            7z a StrataPrint-${{ matrix.target }}.zip ./dist/*
+          else
+            cp target/release/strataprint dist/
+            tar -C dist -czf StrataPrint-${{ matrix.target }}.tar.gz .
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StrataPrint-${{ matrix.target }}
+          path: StrataPrint-*

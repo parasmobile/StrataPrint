@@ -4,6 +4,8 @@ A local 3D print workspace with a Rust slicer and a browser interface. Import an
 
 **Experimental software.** No physical print has been validated. Review all output in a separate G-code viewer before use. Never use the native Klipper file on a Bambu printer.
 
+![StrataPrint workspace showing the Twist example](docs/workspace.png)
+
 ## Install
 
 Find the [release downloads](https://github.com/parasmobile/StrataPrint/releases). Choose the archive for your operating system and processor, extract it, and open a terminal in the extracted directory. For macOS and Linux run `./strataprint`. For Windows run `.\strataprint.exe` in PowerShell. Keep the terminal open. If the browser does not open, paste the full local link printed in the terminal into your browser. Press Ctrl+C to quit.
@@ -32,6 +34,8 @@ To install to your Cargo bin directory, run `cargo install --locked --path .` in
 3. Choose the material, layer height, wall count and infill. Set the filament price in USD/kg for cost estimates.
 4. Click **Slice plate**. Move the slider in Preview to inspect linear extrusion paths. Preview omits travel, macros, arcs and other machine movements. It cannot validate a print.
 5. Export G-code only after checking the profile. Export STL and Export 3MF save transformed geometry only. No command sends files to hardware.
+
+![Layer paths for the sample](docs/preview.png)
 
 ## Engines
 

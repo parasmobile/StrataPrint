@@ -14,7 +14,7 @@ void main(){
 const fragment = `
 precision highp float;
 varying vec3 n,pos;
-uniform float floorPass,radius,gridWidth;
+uniform float floorPass,radius,gridWidth,center;
 uniform vec3 eye;
 float grid(float spacing){
  vec2 d=abs(fract(pos.xy/spacing+.5)-.5)*spacing;
