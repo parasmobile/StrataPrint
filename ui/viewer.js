@@ -148,8 +148,9 @@ export function plot(el,layer){
  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
  for(const [x,y,a,b] of lines){x0=Math.min(x0,x,a);x1=Math.max(x1,x,a);y0=Math.min(y0,y,b);y1=Math.max(y1,y,b)}
  if(!lines.length){g.fillStyle='white';g.fillText('No extrusion on this layer',w/2-60,h/2);return}
- const zoom=Math.min(w*.81/Math.max(1,x1-x0),h*.62/Math.max(1,y1-y0));
- g.translate(w/2,h*.51);g.scale(zoom,-zoom);g.translate(-(x0+x1)/2,-(y0+y1)/2);
+ const top=(el.clientWidth<610?142:95)*dpr,bottom=109*dpr;
+ const zoom=Math.min(w*.81/Math.max(1,x1-x0),Math.max(60,h-top-bottom)/Math.max(1,y1-y0));
+ g.translate(w/2,(h+top-bottom)/2);g.scale(zoom,-zoom);g.translate(-(x0+x1)/2,-(y0+y1)/2);
  g.lineWidth=Math.max(.36,1.1*dpr/zoom);g.lineCap='round';
  for(const k of [3,4,2,1]){
   g.strokeStyle=['','#ff804c','#58d2cc','#e6c26a','#bb9afe'][k];

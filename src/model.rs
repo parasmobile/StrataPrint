@@ -236,7 +236,9 @@ impl Mesh {
     pub fn fit(&self, s: &Settings) -> Result<()> {
         let [x, y, z] = self.size;
         if x > s.bed() - 10. || y > s.bed() - 10. || z > s.max_z() {
-            return Err("Too large for this bed with a 5 mm margin. Reduce scale or rotate.".into());
+            return Err(
+                "Too large for this bed with a 5 mm margin. Reduce scale or rotate.".into(),
+            );
         }
         Ok(())
     }

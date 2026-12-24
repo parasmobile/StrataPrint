@@ -28,7 +28,9 @@ fn api(r: &mut Request, job: &mut Option<Job>) -> Result<Reply> {
                 .filter(|j| Some(j.id.as_str()) == header(r, "X-Job"))
                 .ok_or("Slice this model again. Only the latest job is retained.")?;
             if route == "/layer" {
-                return json_reply(j.layer(header(r, "X-Layer").ok_or("Select a layer")?.parse()?)?);
+                return json_reply(
+                    j.layer(header(r, "X-Layer").ok_or("Select a layer")?.parse()?)?,
+                );
             }
             return Ok(("application/octet-stream", j.code.as_bytes().to_vec()));
         }
